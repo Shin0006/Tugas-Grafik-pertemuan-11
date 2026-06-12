@@ -1,0 +1,15 @@
+BERKAS TUGAS
+============
+
+1. Buka "laporan_analisis_dashboard.html" menggunakan browser.
+2. Isi Nama dan NIM pada halaman sampul.
+3. Untuk mengumpulkan dalam format PDF:
+   - Tekan Ctrl+P.
+   - Pilih printer "Save as PDF" atau "Microsoft Print to PDF".
+   - Gunakan ukuran kertas A4 dan aktifkan "Background graphics".
+4. "data_dashboard_penjualan.csv" merupakan lampiran data simulasi.
+
+Catatan:
+Dashboard/dataset asli tidak tersedia di folder saat tugas dibuat.
+Karena itu, laporan menggunakan studi kasus dan data simulasi yang
+dinyatakan secara terbuka pada bagian Pendahuluan.

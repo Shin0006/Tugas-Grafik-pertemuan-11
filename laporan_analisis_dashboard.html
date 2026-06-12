@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Laporan Analisis Dashboard Penjualan Ritel</title>
+  <style>
+    :root {
+      --ink: #172033;
+      --muted: #657084;
+      --navy: #173b66;
+      --blue: #2f6fb3;
+      --cyan: #49a6b8;
+      --green: #2f8f6b;
+      --amber: #d99022;
+      --red: #c85050;
+      --paper: #ffffff;
+      --soft: #f2f6fa;
+      --line: #dce4ec;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: #e9eef3;
+      font: 15px/1.62 "Segoe UI", Arial, sans-serif;
+    }
+    main {
+      width: min(1120px, calc(100% - 32px));
+      margin: 24px auto;
+      background: var(--paper);
+      box-shadow: 0 12px 38px rgba(23, 59, 102, .12);
+    }
+    .cover {
+      min-height: 670px;
+      padding: 70px 72px;
+      color: white;
+      background:
+        linear-gradient(135deg, rgba(23,59,102,.97), rgba(47,111,179,.91)),
+        radial-gradient(circle at top right, #49a6b8, transparent 55%);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .eyebrow {
+      margin: 0 0 18px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      opacity: .78;
+    }
+    h1 {
+      max-width: 820px;
+      margin: 0;
+      font-size: clamp(38px, 6vw, 66px);
+      line-height: 1.08;
+      letter-spacing: -1.8px;
+    }
+    .subtitle {
+      max-width: 760px;
+      margin: 26px 0 0;
+      font-size: 21px;
+      line-height: 1.5;
+      opacity: .9;
+    }
+    .identity {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px 36px;
+      padding-top: 38px;
+      border-top: 1px solid rgba(255,255,255,.28);
+    }
+    .identity span { display: block; font-size: 12px; opacity: .65; text-transform: uppercase; }
+    .identity strong { font-size: 17px; font-weight: 600; }
+    section { padding: 52px 64px; }
+    section + section { border-top: 1px solid var(--line); }
+    h2 {
+      margin: 0 0 24px;
+      color: var(--navy);
+      font-size: 29px;
+      line-height: 1.2;
+      letter-spacing: -.4px;
+    }
+    h3 { margin: 28px 0 10px; color: var(--navy); font-size: 19px; }
+    p { margin: 0 0 15px; }
+    .lead { color: #334056; font-size: 17px; }
+    .note {
+      padding: 15px 18px;
+      border-left: 4px solid var(--amber);
+      background: #fff8e9;
+      color: #5e4a24;
+    }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin: 25px 0 34px;
+    }
+    .kpi {
+      min-height: 128px;
+      padding: 19px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: linear-gradient(180deg, #fff, #f7fafc);
+    }
+    .kpi small { color: var(--muted); font-size: 12px; font-weight: 700; text-transform: uppercase; }
+    .kpi strong { display: block; margin: 9px 0 2px; color: var(--navy); font-size: 27px; line-height: 1.2; }
+    .kpi em { color: var(--green); font-size: 12px; font-style: normal; font-weight: 700; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 22px;
+      align-items: stretch;
+    }
+    .panel {
+      padding: 21px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fff;
+    }
+    .panel-title { margin: 0; font-size: 16px; }
+    .panel-sub { margin: 2px 0 16px; color: var(--muted); font-size: 12px; }
+    svg { width: 100%; height: auto; overflow: visible; }
+    .legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 12px; color: var(--muted); font-size: 12px; }
+    .dot { display: inline-block; width: 9px; height: 9px; margin-right: 5px; border-radius: 50%; }
+    .category-wrap { display: flex; gap: 22px; align-items: center; min-height: 210px; }
+    .donut {
+      width: 145px;
+      height: 145px;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      background: conic-gradient(var(--blue) 0 38%, var(--cyan) 38% 65%, var(--green) 65% 86%, var(--amber) 86% 100%);
+      position: relative;
+    }
+    .donut::after {
+      content: "100%";
+      position: absolute;
+      inset: 31px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: white;
+      color: var(--navy);
+      font-size: 20px;
+      font-weight: 700;
+    }
+    .cat-list { width: 100%; }
+    .cat-item { display: flex; justify-content: space-between; margin: 10px 0; font-size: 13px; }
+    .region { margin: 15px 0; }
+    .region-head { display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 13px; }
+    .track { height: 10px; overflow: hidden; border-radius: 8px; background: #e8eef4; }
+    .fill { height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--navy), var(--cyan)); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th {
+      padding: 12px 11px;
+      color: white;
+      background: var(--navy);
+      text-align: left;
+      vertical-align: top;
+    }
+    td { padding: 12px 11px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    tbody tr:nth-child(even) { background: #f8fafc; }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 12px;
+      color: white;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .high { background: var(--red); }
+    .medium { background: var(--amber); }
+    .positive { background: var(--green); }
+    .insight {
+      margin: 18px 0;
+      padding: 20px 22px;
+      border: 1px solid var(--line);
+      border-left: 5px solid var(--blue);
+      border-radius: 8px;
+    }
+    .insight h3 { margin: 0 0 13px; font-size: 17px; }
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    .flow div { padding: 12px; border-radius: 7px; background: var(--soft); font-size: 13px; }
+    .flow b { display: block; margin-bottom: 5px; color: var(--blue); font-size: 11px; text-transform: uppercase; }
+    .recommendations { counter-reset: rec; padding: 0; list-style: none; }
+    .recommendations li {
+      counter-increment: rec;
+      position: relative;
+      margin: 14px 0;
+      padding: 5px 0 5px 52px;
+    }
+    .recommendations li::before {
+      content: counter(rec);
+      position: absolute;
+      left: 0;
+      top: 2px;
+      width: 35px;
+      height: 35px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: white;
+      background: var(--blue);
+      font-weight: 700;
+    }
+    .footer-note { color: var(--muted); font-size: 12px; }
+    @media (max-width: 800px) {
+      section, .cover { padding: 34px 25px; }
+      .kpis, .grid-2, .flow { grid-template-columns: 1fr; }
+      .identity { grid-template-columns: 1fr; }
+      .category-wrap { flex-direction: column; }
+      table { display: block; overflow-x: auto; }
+    }
+    @media print {
+      @page { size: A4; margin: 12mm; }
+      body { background: white; font-size: 10.5pt; }
+      main { width: 100%; margin: 0; box-shadow: none; }
+      .cover { min-height: 267mm; page-break-after: always; }
+      section { padding: 12mm 8mm; }
+      .panel, .kpi, .insight { break-inside: avoid; }
+      h2 { break-after: avoid; }
+      .kpis { grid-template-columns: repeat(4, 1fr); }
+      .grid-2 { grid-template-columns: 1.55fr 1fr; }
+      .flow { grid-template-columns: repeat(4, 1fr); }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header class="cover">
+    <div>
+      <p class="eyebrow">Tugas Analisis Visualisasi Data</p>
+      <h1>Laporan Analisis Dashboard Penjualan Ritel</h1>
+      <p class="subtitle">Analisis sistematis dari overview hingga detail untuk mengidentifikasi pola, tren, anomali, serta merumuskan rekomendasi bisnis yang dapat ditindaklanjuti.</p>
+    </div>
+    <div class="identity">
+      <div><span>Nama</span><strong>[Isi Nama Mahasiswa]</strong></div>
+      <div><span>NIM</span><strong>[Isi NIM]</strong></div>
+      <div><span>Mata Kuliah</span><strong>Visualisasi Data / Grafik</strong></div>
+      <div><span>Periode Analisis</span><strong>Januari–Desember 2025</strong></div>
+    </div>
+  </header>
+
+  <section>
+    <h2>1. Pendahuluan</h2>
+    <p class="lead">Laporan ini menganalisis kinerja penjualan sebuah perusahaan ritel omnichannel selama Januari–Desember 2025. Pembacaan dilakukan secara berjenjang, dimulai dari indikator utama, tren bulanan, kontribusi kategori dan wilayah, hingga anomali operasional.</p>
+    <p class="note"><strong>Catatan akademik:</strong> karena dashboard atau dataset sumber tidak disertakan pada folder tugas, laporan ini menggunakan data simulasi yang dibuat khusus untuk latihan. Angka tidak merepresentasikan perusahaan nyata, tetapi disusun konsisten agar metode analisis dapat dinilai secara objektif.</p>
+
+    <h3>Tujuan Analisis</h3>
+    <p>Mengukur performa penjualan tahunan, menemukan pola pertumbuhan, mengidentifikasi penyimpangan yang memerlukan perhatian manajemen, serta menghasilkan rekomendasi berdasarkan bukti visual dan indikator terukur.</p>
+
+    <h3>Metode Pembacaan Dashboard</h3>
+    <p>Analisis menggunakan pendekatan <em>overview-to-detail</em>: (1) membaca KPI utama, (2) membandingkan perubahan antarbulan, (3) melakukan segmentasi kategori dan wilayah, (4) memeriksa indikator kualitas penjualan, dan (5) menghubungkan temuan dengan kemungkinan penyebab, dampak, dan tindakan.</p>
+  </section>
+
+  <section>
+    <h2>2. Overview Dashboard</h2>
+    <div class="kpis">
+      <div class="kpi"><small>Total Pendapatan</small><strong>Rp6,875 M</strong><em>Rata-rata Rp572,9 juta/bulan</em></div>
+      <div class="kpi"><small>Total Pesanan</small><strong>10.535</strong><em>Rata-rata 878 pesanan/bulan</em></div>
+      <div class="kpi"><small>Nilai Pesanan Rata-rata</small><strong>Rp652,6 rb</strong><em>Pendapatan ÷ jumlah pesanan</em></div>
+      <div class="kpi"><small>Pertumbuhan Jan–Des</small><strong>+71,4%</strong><em>Rp420 juta menjadi Rp720 juta</em></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <h3 class="panel-title">Tren Pendapatan dan Tingkat Retur</h3>
+        <p class="panel-sub">Pendapatan dalam juta rupiah; retur dalam persen</p>
+        <svg id="trendChart" viewBox="0 0 690 300" role="img" aria-label="Grafik tren pendapatan dan retur per bulan"></svg>
+        <div class="legend">
+          <span><i class="dot" style="background:#2f6fb3"></i>Pendapatan</span>
+          <span><i class="dot" style="background:#c85050"></i>Tingkat retur</span>
+        </div>
+      </div>
+      <div class="panel">
+        <h3 class="panel-title">Kontribusi Kategori</h3>
+        <p class="panel-sub">Persentase terhadap total pendapatan</p>
+        <div class="category-wrap">
+          <div class="donut" aria-label="Elektronik 38%, Fashion 27%, Rumah Tangga 21%, Lainnya 14%"></div>
+          <div class="cat-list">
+            <div class="cat-item"><span><i class="dot" style="background:#2f6fb3"></i>Elektronik</span><strong>38%</strong></div>
+            <div class="cat-item"><span><i class="dot" style="background:#49a6b8"></i>Fashion</span><strong>27%</strong></div>
+            <div class="cat-item"><span><i class="dot" style="background:#2f8f6b"></i>Rumah Tangga</span><strong>21%</strong></div>
+            <div class="cat-item"><span><i class="dot" style="background:#d99022"></i>Lainnya</span><strong>14%</strong></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:22px">
+      <h3 class="panel-title">Kinerja Pendapatan Menurut Wilayah</h3>
+      <p class="panel-sub">Nilai tahunan dan kontribusi terhadap total pendapatan</p>
+      <div class="region"><div class="region-head"><span>Jabodetabek</span><strong>Rp2,681 Miliar · 39%</strong></div><div class="track"><div class="fill" style="width:100%"></div></div></div>
+      <div class="region"><div class="region-head"><span>Jawa non-Jabodetabek</span><strong>Rp1,856 Miliar · 27%</strong></div><div class="track"><div class="fill" style="width:69.2%"></div></div></div>
+      <div class="region"><div class="region-head"><span>Sumatra</span><strong>Rp1,306 Miliar · 19%</strong></div><div class="track"><div class="fill" style="width:48.7%"></div></div></div>
+      <div class="region"><div class="region-head"><span>Indonesia Timur</span><strong>Rp1,032 Miliar · 15%</strong></div><div class="track"><div class="fill" style="width:38.5%"></div></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>3. Analisis Pola, Tren, dan Anomali</h2>
+    <table>
+      <thead>
+        <tr><th>Aspek</th><th>Bukti Data</th><th>Interpretasi</th><th>Prioritas</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Tren pertumbuhan</td><td>Pendapatan naik dari Rp420 juta pada Januari menjadi Rp720 juta pada Desember.</td><td>Bisnis berada pada jalur ekspansi positif, walaupun pertumbuhan tidak terjadi secara linear.</td><td><span class="tag positive">Peluang</span></td></tr>
+        <tr><td>Puncak penjualan</td><td>November mencapai Rp760 juta dan 1.100 pesanan, tertinggi sepanjang tahun.</td><td>Promosi akhir tahun dan kenaikan permintaan musiman kemungkinan efektif meningkatkan volume.</td><td><span class="tag positive">Peluang</span></td></tr>
+        <tr><td>Penurunan akhir tahun</td><td>Pendapatan Desember turun 5,3% dari November; pesanan turun 5,5%.</td><td>Penurunan moderat setelah puncak promosi menunjukkan normalisasi permintaan, tetapi perlu diawasi agar tidak berlanjut.</td><td><span class="tag medium">Sedang</span></td></tr>
+        <tr><td>Anomali retur</td><td>Retur Agustus mencapai 6,8%, lebih dari dua kali rata-rata normal sekitar 3%.</td><td>Terdapat kemungkinan masalah kualitas produk, kesalahan pemenuhan, atau ekspektasi pelanggan yang tidak sesuai.</td><td><span class="tag high">Tinggi</span></td></tr>
+        <tr><td>Konsentrasi kategori</td><td>Elektronik menyumbang 38% pendapatan.</td><td>Kategori ini menjadi mesin pendapatan sekaligus menciptakan risiko ketergantungan portofolio.</td><td><span class="tag medium">Sedang</span></td></tr>
+        <tr><td>Konsentrasi wilayah</td><td>Jabodetabek menyumbang 39%, sedangkan Indonesia Timur hanya 15%.</td><td>Pasar utama kuat, tetapi pemerataan penetrasi dan akses distribusi masih terbatas.</td><td><span class="tag medium">Sedang</span></td></tr>
+      </tbody>
+    </table>
+
+    <h3>Perhitungan Penting</h3>
+    <p>Pertumbuhan Januari–Desember = (Rp720 juta − Rp420 juta) ÷ Rp420 juta × 100% = <strong>71,4%</strong>. Penurunan November–Desember = (Rp720 juta − Rp760 juta) ÷ Rp760 juta × 100% = <strong>−5,3%</strong>. Nilai pesanan rata-rata tahunan = Rp6,875 miliar ÷ 10.535 = <strong>Rp652.587 per pesanan</strong>.</p>
+  </section>
+
+  <section>
+    <h2>4. Insight: Temuan → Penyebab → Dampak → Rekomendasi</h2>
+
+    <article class="insight">
+      <h3>Insight 1 — Retur Agustus merupakan anomali operasional utama</h3>
+      <div class="flow">
+        <div><b>Temuan</b>Retur melonjak menjadi 6,8%, sementara pendapatan turun dari Rp590 juta menjadi Rp575 juta.</div>
+        <div><b>Penyebab</b>Indikasi masalah kualitas pada produk/kategori tertentu, kesalahan pengiriman, atau deskripsi produk yang kurang akurat.</div>
+        <div><b>Dampak</b>Biaya logistik balik naik, margin menurun, dan kepuasan serta kepercayaan pelanggan berisiko terganggu.</div>
+        <div><b>Rekomendasi</b>Audit retur per SKU, pemasok, alasan retur, dan gudang; tetapkan peringatan otomatis jika retur bulanan melampaui 4%.</div>
+      </div>
+    </article>
+
+    <article class="insight">
+      <h3>Insight 2 — Momentum kuartal IV perlu direplikasi secara terukur</h3>
+      <div class="flow">
+        <div><b>Temuan</b>Pendapatan Oktober–Desember mencapai Rp2,16 miliar atau 31,4% dari total tahunan.</div>
+        <div><b>Penyebab</b>Permintaan musiman, kampanye tanggal kembar, dan promosi akhir tahun kemungkinan meningkatkan trafik serta konversi.</div>
+        <div><b>Dampak</b>Volume penjualan dan akuisisi pelanggan meningkat, tetapi diskon berlebihan dapat menekan margin.</div>
+        <div><b>Rekomendasi</b>Evaluasi ROI promosi berdasarkan margin kontribusi, bukan omzet saja; ulangi kanal dan paket promosi dengan ROI terbaik.</div>
+      </div>
+    </article>
+
+    <article class="insight">
+      <h3>Insight 3 — Pendapatan terlalu terkonsentrasi pada Elektronik</h3>
+      <div class="flow">
+        <div><b>Temuan</b>Elektronik menghasilkan 38% pendapatan, tertinggi dibanding kategori lain.</div>
+        <div><b>Penyebab</b>Harga satuan tinggi dan permintaan kuat membuat kontribusinya dominan.</div>
+        <div><b>Dampak</b>Perubahan harga pemasok, tren teknologi, atau gangguan stok dapat berdampak besar pada total pendapatan.</div>
+        <div><b>Rekomendasi</b>Lakukan bundling elektronik dengan produk rumah tangga dan tingkatkan promosi kategori non-elektronik yang bermargin baik.</div>
+      </div>
+    </article>
+
+    <article class="insight">
+      <h3>Insight 4 — Wilayah di luar pasar utama menyimpan ruang pertumbuhan</h3>
+      <div class="flow">
+        <div><b>Temuan</b>Indonesia Timur hanya berkontribusi 15%, jauh di bawah Jabodetabek sebesar 39%.</div>
+        <div><b>Penyebab</b>Keterbatasan jaringan distribusi, waktu kirim lebih panjang, dan promosi lokal yang belum optimal.</div>
+        <div><b>Dampak</b>Potensi pasar belum dimanfaatkan dan perusahaan bergantung pada wilayah yang sudah matang.</div>
+        <div><b>Rekomendasi</b>Uji kampanye lokal dan subsidi pengiriman secara terbatas; ukur perubahan konversi, biaya akuisisi, dan margin wilayah.</div>
+      </div>
+    </article>
+  </section>
+
+  <section>
+    <h2>5. Rencana Tindak Lanjut</h2>
+    <ol class="recommendations">
+      <li><strong>0–30 hari:</strong> investigasi akar penyebab retur Agustus dan buat dashboard retur per SKU, pemasok, gudang, serta alasan pelanggan.</li>
+      <li><strong>30–60 hari:</strong> hitung efektivitas promosi kuartal IV menggunakan metrik ROI, margin kontribusi, conversion rate, dan repeat order.</li>
+      <li><strong>60–90 hari:</strong> jalankan eksperimen bundling lintas kategori untuk mengurangi ketergantungan pada Elektronik dan meningkatkan nilai pesanan rata-rata.</li>
+      <li><strong>Kuartal berikutnya:</strong> lakukan pilot ekspansi di dua kota Indonesia Timur dengan target kontribusi wilayah meningkat dari 15% menjadi minimal 18% tanpa menurunkan margin.</li>
+    </ol>
+
+    <h3>Indikator Keberhasilan</h3>
+    <table>
+      <thead><tr><th>Indikator</th><th>Baseline</th><th>Target</th><th>Frekuensi Pantau</th></tr></thead>
+      <tbody>
+        <tr><td>Tingkat retur</td><td>Rata-rata 3,52%</td><td>≤ 3,0%</td><td>Mingguan</td></tr>
+        <tr><td>Nilai pesanan rata-rata</td><td>Rp652,6 ribu</td><td>≥ Rp685 ribu</td><td>Bulanan</td></tr>
+        <tr><td>Kontribusi Indonesia Timur</td><td>15%</td><td>≥ 18%</td><td>Bulanan</td></tr>
+        <tr><td>Kontribusi non-Elektronik</td><td>62%</td><td>≥ 66%</td><td>Bulanan</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>6. Kesimpulan</h2>
+    <p class="lead">Dashboard menunjukkan kinerja tahunan yang positif dengan pertumbuhan pendapatan 71,4% dari Januari ke Desember. Momentum terkuat terjadi pada kuartal IV, terutama November. Namun, lonjakan retur Agustus menjadi anomali paling kritis karena berpotensi menekan margin dan kepuasan pelanggan. Konsentrasi pendapatan pada kategori Elektronik dan wilayah Jabodetabek juga perlu dikelola melalui diversifikasi kategori dan pengembangan pasar regional.</p>
+    <p>Keputusan utama yang disarankan adalah memprioritaskan perbaikan kualitas pemenuhan pesanan, mempertahankan promosi yang terbukti menghasilkan margin, serta melakukan eksperimen ekspansi secara terukur. Dengan demikian, pertumbuhan tidak hanya tinggi dari sisi omzet, tetapi juga sehat, efisien, dan berkelanjutan.</p>
+    <p class="footer-note">Sumber: data simulasi pada <strong>data_dashboard_penjualan.csv</strong>. Diolah untuk kepentingan tugas pembelajaran analisis dashboard.</p>
+  </section>
+</main>
+
+<script>
+  (() => {
+    const revenue = [420,455,470,510,525,560,590,575,610,680,760,720];
+    const returns = [3.1,3.0,2.8,2.9,3.2,3.0,3.1,6.8,4.2,3.4,3.2,3.5];
+    const months = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+    const svg = document.getElementById("trendChart");
+    const ns = "http://www.w3.org/2000/svg";
+    const W = 690, H = 300, left = 46, right = 30, top = 20, bottom = 42;
+    const plotW = W-left-right, plotH = H-top-bottom;
+    const x = i => left + i * plotW/(months.length-1);
+    const yRev = v => top + plotH - (v-350)/(800-350)*plotH;
+    const yRet = v => top + plotH - v/8*plotH;
+    const make = (tag, attrs, text) => {
+      const el = document.createElementNS(ns, tag);
+      Object.entries(attrs).forEach(([k,v]) => el.setAttribute(k,v));
+      if (text) el.textContent = text;
+      svg.appendChild(el);
+      return el;
+    };
+    [400,500,600,700,800].forEach(v => {
+      const y = yRev(v);
+      make("line",{x1:left,y1:y,x2:W-right,y2:y,stroke:"#dce4ec","stroke-width":"1"});
+      make("text",{x:left-8,y:y+4,"text-anchor":"end",fill:"#657084","font-size":"11"},v);
+    });
+    months.forEach((m,i) => make("text",{x:x(i),y:H-16,"text-anchor":"middle",fill:"#657084","font-size":"11"},m));
+    make("path",{d:revenue.map((v,i)=>(i?"L":"M")+x(i)+","+yRev(v)).join(" "),fill:"none",stroke:"#2f6fb3","stroke-width":"4","stroke-linejoin":"round","stroke-linecap":"round"});
+    make("path",{d:returns.map((v,i)=>(i?"L":"M")+x(i)+","+yRet(v)).join(" "),fill:"none",stroke:"#c85050","stroke-width":"2.5","stroke-dasharray":"6 5","stroke-linejoin":"round"});
+    revenue.forEach((v,i) => {
+      make("circle",{cx:x(i),cy:yRev(v),r:"4.5",fill:"#fff",stroke:"#2f6fb3","stroke-width":"3"});
+    });
+    returns.forEach((v,i) => {
+      make("circle",{cx:x(i),cy:yRet(v),r:i===7?"5":"3.2",fill:i===7?"#c85050":"#fff",stroke:"#c85050","stroke-width":"2"});
+    });
+    make("text",{x:x(7),y:yRet(returns[7])-11,"text-anchor":"middle",fill:"#c85050","font-size":"11","font-weight":"700"},"6,8% anomali");
+  })();
+</script>
+</body>
+</html>
